@@ -2,6 +2,7 @@
 #include "core/input.h"
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
 #include <mutex>
 #include <utility>
@@ -115,7 +116,17 @@ void Read(SDL_Gamepad* pad, Pad& p) {
     p.ry = int16_t(-1 - axis(SDL_GAMEPAD_AXIS_RIGHTY));
 }
 
+std::atomic<bool> g_swapped{false};
+int Plugged(int port) { return g_swapped && port >= 0 && port < 2 ? 1 - port : port; }  // the controller for a port
+
 }  // namespace
+
+void SwapFirst(bool on) {
+    if (g_swapped == on) return;
+    for (int port = 0; port < 2; port++) Rumble(port, 0, 0);
+    g_swapped = on;
+}
+bool FirstSwapped() { return g_swapped; }
 
 void Init() {
     if (g_sdl) return;  // started already for the game code window
@@ -145,10 +156,11 @@ void Init() {
 
 Pad Poll(int port) {
     Pad p;
+    const int from = Plugged(port);
     {
         std::lock_guard lock(g_lock);
         UpdatePads();
-        if (SDL_Gamepad* pad = port >= 0 && port < 4 ? g_pads[port] : nullptr) Read(pad, p);
+        if (SDL_Gamepad* pad = from >= 0 && from < 4 ? g_pads[from] : nullptr) Read(pad, p);
     }
     if (app::kGame.pad) app::kGame.pad(port, p);
     return p;
@@ -172,6 +184,7 @@ uint16_t HeldOnAnyController() {
 // the motors run until set again
 void Rumble(int port, uint16_t left, uint16_t right) {
     if (app::kGame.rumble) app::kGame.rumble(port, left, right);
+    port = Plugged(port);
     std::lock_guard lock(g_lock);
     if (port >= 0 && port < 4 && g_pads[port]) SDL_RumbleGamepad(g_pads[port], left, right, 0);
 }

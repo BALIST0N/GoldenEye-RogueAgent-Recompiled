@@ -12,7 +12,9 @@
 // Script: set GE_INPUT_SCRIPT to a text file of lines "<from seconds> <to seconds> <NAME>", times counted from the
 // first poll, or from GE_INPUT_T0 (Unix time in milliseconds) when that is set: so a
 // script carries on across a restart of the process. Names: UP DOWN LEFT RIGHT START BACK LTHUMB RTHUMB A B X Y BLACK WHITE LT RT LS_UP LS_DOWN LS_LEFT
-// LS_RIGHT RS_UP RS_DOWN RS_LEFT RS_RIGHT, and MOUSE:<x>:<y>, counts spread over the step. Lines starting with # are skipped. The script works without the window focus.
+// LS_RIGHT RS_UP RS_DOWN RS_LEFT RS_RIGHT, and MOUSE:<x>:<y>, counts spread over the step. P2: before a name is the
+// second controller; KEYBOARD stands for any key pressed, UNPLUG for no
+// controller. Lines starting with # are skipped. The script works without the window focus.
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -27,6 +29,7 @@
 #include "app/panel.h"
 #include "common/mouse.h"
 #include "core/input.h"
+#include "game/coop.h"
 #include "core/log.h"
 #include "game/skip.h"
 
@@ -47,6 +50,8 @@ struct Step {
     int lx, ly;  // -1, 0, 1
     int rx = 0, ry = 0;
     float mx = 0, my = 0;  // mouse counts still to give
+    int port = 0;
+    bool keyboard = false, unplug = false;
 };
 
 std::vector<Step> g_script;
@@ -87,11 +92,17 @@ void LoadScript() {
     while (std::fgets(line, sizeof(line), f)) {
         double from, to;
         if (line[0] == '#' || std::sscanf(line, "%lf %lf %31s", &from, &to, name) != 3) continue;
+        const size_t first = g_script.size();
+        const bool second = !std::strncmp(name, "P2:", 3);
+        if (second) std::memmove(name, name + 3, std::strlen(name + 3) + 1);
         if (float mx, my; std::sscanf(name, "MOUSE:%f:%f", &mx, &my) == 2) g_script.push_back({from, to, 0, -1, 0, 0, 0, 0, mx, my});
         for (auto& n : kNames)
             if (!std::strcmp(n.name, name)) g_script.push_back({from, to, n.buttons, n.analog, n.lx, n.ly});
         for (auto& n : kRight)
             if (!std::strcmp(n.name, name)) g_script.push_back({from, to, 0, -1, 0, 0, n.rx, n.ry});
+        if (!std::strcmp(name, "KEYBOARD")) g_script.push_back({.from = from, .to = to, .analog = -1, .keyboard = true});
+        if (!std::strcmp(name, "UNPLUG")) g_script.push_back({.from = from, .to = to, .analog = -1, .unplug = true});
+        for (size_t i = first; second && i < g_script.size(); ++i) g_script[i].port = 1;
     }
     std::fclose(f);
     LOGR("input script: %zu steps from %s", g_script.size(), path);
@@ -117,38 +128,47 @@ bool Focused() { return true; }
 
 int16_t Axis(int dir, int16_t current) { return dir > 0 ? 32767 : dir < 0 ? -32768 : current; }
 
+void PlayScript(int port, input::Pad& p) {
+    double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start).count();
+    if (input::FirstSwapped() && port < 2) port = 1 - port;
+    for (Step& s : g_script) {
+        if (s.port != port) continue;
+        p.connected = true;
+        if ((s.mx != 0 || s.my != 0) && t >= s.from) {  // the share due by now
+            float part = t >= s.to ? 1.0f : float((t - s.from) / (s.to - s.from));
+            mouse::Add(s.mx * part, s.my * part);
+            s.mx -= s.mx * part;
+            s.my -= s.my * part;
+            s.from = t;
+        }
+        if (t < s.from || t >= s.to) continue;
+        if (s.unplug) {
+            p = {};
+            return;
+        }
+        if (s.keyboard) CoopKeyboard();
+        p.buttons |= s.buttons;
+        if (s.analog >= 0) p.analog[s.analog] = 0xFF;
+        p.lx = Axis(s.lx, p.lx);
+        p.ly = Axis(s.ly, p.ly);
+        p.rx = Axis(s.rx, p.rx);
+        p.ry = Axis(s.ry, p.ry);
+    }
+}
+
 }  // namespace
 
 static void ReadPad(int port, input::Pad& p) {
     if (port == 0) WidescreenFrame();
+    if (!g_script_loaded) LoadScript();
+    PlayScript(port, p);
     if (port != 0) {
         if (app::panel::Steer(port, p)) p = input::Pad{.connected = p.connected};
+        CoopPad(port, p);
         return;
     }
-    if (!g_script_loaded) LoadScript();
-
-    if (!g_script.empty()) {
-        double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start).count();
-        p.connected = true;
-        for (Step& s : g_script) {
-            if ((s.mx != 0 || s.my != 0) && t >= s.from) {  // the share due by now
-                float part = t >= s.to ? 1.0f : float((t - s.from) / (s.to - s.from));
-                mouse::Add(s.mx * part, s.my * part);
-                s.mx -= s.mx * part;
-                s.my -= s.my * part;
-                s.from = t;
-            }
-            if (t < s.from || t >= s.to) continue;
-            p.buttons |= s.buttons;
-            if (s.analog >= 0) p.analog[s.analog] = 0xFF;
-            p.lx = Axis(s.lx, p.lx);
-            p.ly = Axis(s.ly, p.ly);
-            p.rx = Axis(s.rx, p.rx);
-            p.ry = Axis(s.ry, p.ry);
-        }
-    }
-
     // the keyboard is always a controller in port 0, so the game finds a pad on a PC without one
+    CoopPad(port, p);
     p.connected = true;
     static uint8_t held[256] = {};  // 0 up, 1 pressed in play, 2 pressed in a menu, 3 in the settings: not the game's
     // the settings have the controller and the keyboard: the game sees an idle pad
@@ -183,6 +203,7 @@ static void ReadPad(int port, input::Pad& p) {
     int dir[8] = {};
     auto apply = [&](const Bind& k, uint8_t mode) {
         if (held[k.vk] != mode) return;
+        CoopKeyboard();
         p.buttons |= k.button;
         if (k.analog >= kLSUp) dir[k.analog - kLSUp] = 1;
         else if (k.analog >= 0) p.analog[k.analog] = 0xFF;

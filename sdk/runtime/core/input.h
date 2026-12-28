@@ -17,5 +17,8 @@ uint16_t HeldOnAnyController();  // face buttons as XINPUT_GAMEPAD_A/B/X/Y masks
 // the controller on that port, then GameInfo::pad
 Pad Poll(int port);
 void Rumble(int port, uint16_t left, uint16_t right);
+// the first two controllers change ports, so with only one the player on port 0 leaves it to port 1
+void SwapFirst(bool on);
+bool FirstSwapped();
 
 }  // namespace input

@@ -65,6 +65,7 @@ X86_FUNC(sub_000AB9A0) {
 // look of one frame in play. It ends by turning the view with 0x160BE0 (radians, 1) and tilting it with 0x160DC0
 // (radians), which hold the game's own limits: the mouse's part goes in there, past the stick's ramp and dead zone.
 constexpr float kRadiansPerCount = 0.04f * 0.017453292f;
+constexpr uint32_t kViewClient = 0x105;  // byte: which local player
 constexpr uint32_t kViewPitch = 0x1E8;
 constexpr uint32_t kViewFlags = 0x240;
 constexpr uint32_t kViewOnRails = 0x1080;  // byte: a held view that may still turn a little
@@ -81,9 +82,10 @@ X86_FUNC(sub_00160F30) {
     CheatCodesLook(ctx);
     GunRumbleLook(ctx);
     mouse::Looked();
-    mouse::Take(dx, dy);
+    const bool first = base[ctx.ecx + kViewClient] == 0;  // the mouse is player one's
+    if (first) mouse::Take(dx, dy);
     const uint32_t flags = kernel::R32(ctx.ecx + kViewFlags);
-    const bool look = !(flags & kViewNoLook) && (!(flags & kViewHeld) || base[ctx.ecx + kViewOnRails]);
+    const bool look = first && !(flags & kViewNoLook) && (!(flags & kViewHeld) || base[ctx.ecx + kViewOnRails]);
     if (look) {
         const float k = kRadiansPerCount * float(mouse::sensitivity) / 100.0f;
         g_mouse_across = -dx * k;  // the game turns left by a positive step

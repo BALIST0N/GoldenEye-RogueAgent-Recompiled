@@ -96,6 +96,14 @@ Two more, campaign only:
 - **Invincibility** - Hits, explosions and falls take no health or armour. Deaths the game stages itself, such as a drop into a pit, still count, so a level cannot get stuck.
 - **Unlimited Ammo** - Reloads and grenades take nothing from what you carry, and you get a grenade if you had none left. You still reload. A gun that ran dry before you turned this on is gone: the game throws it away.
 
+### Split-Screen Campaign
+A second player can join any mission: press START on the second controller during play to come in on the lower half of the screen, and again to leave. With one controller, player one can use the keyboard and mouse, and START on that controller brings in player two.
+
+- **Same abilities** - Player two has the same health, weapons, grenades and eye powers as player one, and looks like one of the mission's guards.
+- **Coming back** - A player who dies cannot be revived. They come back next to the other one, once that one has not lost health for 5 seconds. Lost armor does not count. If both are dead, the game goes back to the last checkpoint with both players in.
+- **Staying together** - When the mission moves one player somewhere else, the other one is brought along.
+- **Leaving** - Unplugging the second controller for 3 seconds takes player two out as well. Progress is saved as player one's.
+
 ### Controller
 Supports Xbox, PlayStation and Switch controllers, with hot plugging and rumble.
 
@@ -154,7 +162,9 @@ Checked with scripted input on Direct3D 12: all 19 campaign levels and 32 multip
 
 On Linux, with a software Vulkan driver under X11 and keyboard and mouse: the first start's compiling, the menus, a new profile to the first mission, three other missions for a short while, saving and loading a profile, Recomp Settings with F10, borderless and windowed, sound reaching the output, and Quit Game. A virtual Xbox controller played in a mission and changed Recomp Settings. A held skipped a mission's intro, and shots from the right hand were seen for vibration. With the arguments and folder RecompLauncher gives it: a wrong copy refused, compiling, cut short and started again, every setting read from its file, and a start as far as the movie that plays when the title screen is left alone. The AppImage, run as it is and unpacked the way RecompLauncher does it: the first start or setup step, then the title screen.
 
-Not checked yet: a full playthrough, moving from one mission to the next, split screen, system link, a real controller, Recomp Settings with the game as extracted files instead of a disc image, a full 7.3 GB disc dump, RecompLauncher itself, and Linux with a real graphics card, a controller or Wayland. Xbox Live does not work.
+Split-screen campaign, with scripted input: in all 19 levels joining, a fight, a death and coming back, over the three renderers. Leaving and joining again, both players dead, pausing, Restart Level, Quit, the second controller unplugged, one controller with the keyboard, player two's gun, grenades and eye powers, Invincibility and Unlimited Ammo, 120 fps, and on Linux joining, coming back and leaving. Not checked yet: real controllers, finishing a mission, a checkpoint saved and loaded and a movie inside a mission with two players, and player two picking up weapons.
+
+Not checked yet: a full playthrough, moving from one mission to the next, the original's split-screen multiplayer, system link, a real controller, Recomp Settings with the game as extracted files instead of a disc image, a full 7.3 GB disc dump, RecompLauncher itself, and Linux with a real graphics card, a controller or Wayland. Xbox Live does not work.
 
 ## Testing tools
 
