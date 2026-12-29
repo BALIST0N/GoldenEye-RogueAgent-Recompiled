@@ -80,7 +80,7 @@ The mouse turns the view directly, without the stick's ramp or dead zone. The ke
 Mouse sensitivity and Invert Mouse are in Recomp Settings.
 
 ### Game
-- **Widescreen** - Automatic, On or Off, changed while you play. It is the game's own 16:9 mode: a wider view, with the HUD in proportion. Automatic turns it on when the resolution is wide. On in a 4:3 resolution, or Off in a wide one, adds black bars.
+- **Widescreen** - Automatic, On or Off, changed while you play. It is the game's own 16:9 mode: a wider view, with the HUD in proportion and moved out to the edges of the screen (the original leaves it where a 4:3 screen would end). Automatic turns it on when the resolution is wide. On in a 4:3 resolution, or Off in a wide one, adds black bars.
 - **Centered Crosshair** - Puts the crosshair in the middle of the screen (off by default). The original game has it a third of the way down, and the whole view with it, so shots land on it either way. On, you see less of the floor and more of the ceiling, and the gun sits lower.
 - **Skip Intro Videos** - Leaves out the logo movies and the opening story movie (on by default). **Skip Mission Intros** leaves out the story movie before every later mission too.
 
@@ -165,6 +165,8 @@ Checked with scripted input on Direct3D 12: all 19 campaign levels and 32 multip
 On Linux, with a software Vulkan driver under X11 and keyboard and mouse: the first start's compiling, the menus, a new profile to the first mission, three other missions for a short while, saving and loading a profile, Recomp Settings with F10, borderless and windowed, sound reaching the output, and Quit Game. A virtual Xbox controller played in a mission and changed Recomp Settings. A held skipped a mission's intro, and shots from the right hand were seen for vibration. With the arguments and folder RecompLauncher gives it: a wrong copy refused, compiling, cut short and started again, every setting read from its file, and a start as far as the movie that plays when the title screen is left alone. The AppImage, run as it is and unpacked the way RecompLauncher does it: the first start or setup step, then the title screen.
 
 Split-screen campaign, with scripted input: in all 19 levels joining, a fight, a death and coming back, over the three renderers. Leaving and joining again, both players dead, pausing, Restart Level, Quit, the second controller unplugged, one controller with the keyboard, player two's gun, grenades and eye powers, Invincibility and Unlimited Ammo, 120 fps, and on Linux joining, coming back and leaving. Not checked yet: real controllers, finishing a mission, a checkpoint saved and loaded and a movie inside a mission with two players, and player two picking up weapons.
+
+The HUD at the edges in widescreen: all 19 campaign levels over the three renderers, the split-screen campaign, a system link match, Widescreen switched both ways during a level, and 4:3 left as it was; on Linux one level, alone and in split screen. Not checked yet: a match with four players on one screen.
 
 Not checked yet: a full playthrough, moving from one mission to the next, the original's split-screen multiplayer, system link, a real controller, Recomp Settings with the game as extracted files instead of a disc image, a full 7.3 GB disc dump, RecompLauncher itself, and Linux with a real graphics card, a controller or Wayland. Xbox Live does not work.
 
