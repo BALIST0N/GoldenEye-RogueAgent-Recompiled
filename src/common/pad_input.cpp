@@ -37,6 +37,7 @@ void WidescreenFrame();  // src/game/hooks.cpp
 #ifndef _WIN32
 #include "app/app.h"
 #endif
+extern bool g_keyboard_zqsd;
 
 namespace {
 
@@ -185,7 +186,7 @@ static void ReadPad(int port, input::Pad& p) {
         int analog;  // -1 for a button
     };
     static const Bind kPlay[] = {
-        {'W', 0, kLSUp},       {'S', 0, kLSDown},      {'A', 0, kLSLeft},       {'D', 0, kLSRight},
+        {g_keyboard_zqsd ? 'Z' : 'W', 0, kLSUp},       {'S', 0, kLSDown},      {g_keyboard_zqsd ? 'Q' : 'A', 0, kLSLeft},       {'D', 0, kLSRight},
         {'I', 0, kRSUp},       {'K', 0, kRSDown},      {'J', 0, kRSLeft},       {'L', 0, kRSRight},
         {VK_LBUTTON, 0, kRT},  {VK_RBUTTON, 0, kLT},   {'R', 0, kY},            {'C', 0, kB},
         {VK_LCONTROL, 0, kB},  {'E', 0, kA},           {'Q', 0, kX},            {'F', 0, kBlack},
@@ -194,7 +195,7 @@ static void ReadPad(int port, input::Pad& p) {
         {VK_UP, kUp, -1},      {VK_DOWN, kDown, -1},   {VK_RIGHT, kRight, -1},  {VK_ESCAPE, kStart, -1},
         {'P', kStart, -1},     {VK_TAB, kBack, -1}};
     static const Bind kMenu[] = {
-        {'W', kUp, -1},        {'S', kDown, -1},       {'A', kLeft, -1},        {'D', kRight, -1},
+        {g_keyboard_zqsd ? 'Z' : 'W', kUp, -1},        {'S', kDown, -1},       {g_keyboard_zqsd ? 'Q' : 'A', kLeft, -1},        {'D', kRight, -1},
         {VK_UP, kUp, -1},      {VK_DOWN, kDown, -1},   {VK_LEFT, kLeft, -1},    {VK_RIGHT, kRight, -1},
         {VK_RETURN, 0, kA},    {VK_SPACE, 0, kA},      {VK_ESCAPE, 0, kB},      {VK_BACK, 0, kB},
         {'Q', 0, kX},          {'R', 0, kY},           {'P', kStart, -1},       {VK_TAB, kBack, -1}};
