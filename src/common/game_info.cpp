@@ -7,6 +7,7 @@
 #include "kernel/kernel.h"
 
 extern bool g_ge_skip_intro, g_ge_skip_mission_intros;  // src/game/hooks.cpp
+uint32_t g_keyboard_layout = 0;
 void GePadInput(int port, input::Pad& pad);  // pad_input.cpp: keyboard and scripted pad
 
 static bool Message(void* hwnd, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
@@ -38,6 +39,12 @@ static void GameRows() {
         mouse::sensitivity = uint32_t(app::panel::StepRange(int(mouse::sensitivity), 10, 400, 10, step));
         app::Save();
     }
+    if (int step = app::panel::OptionRow( "KEYBOARD LAYOUT", kLayouts[g_keyboard_layout < 2 ? g_keyboard_layout : 0]))
+    {
+        g_keyboard_layout = uint32_t( app::panel::Wrap(int(g_keyboard_layout), step, 2) );
+        app::Save();
+    }
+
     FlagRow("INVERT MOUSE", mouse::invert_y);
     FlagRow("CENTERED CROSSHAIR", g_ge_centered_crosshair);
     FlagRow("SKIP INTRO VIDEOS", g_ge_skip_intro);
@@ -121,6 +128,7 @@ const app::GameInfo app::kGame = {
                 {g_cheat_codes[kAllSkins].setting, &g_cheat_codes[kAllSkins].on, nullptr},
                 {g_cheat_codes[kOneLife].setting, &g_cheat_codes[kOneLife].on, nullptr},
                 {"widescreen", nullptr, &app::g_widescreen},
+                {"keyboard_layout", nullptr, &g_keyboard_layout},
                 {"mouse_sensitivity", nullptr, &mouse::sensitivity},
                 {"mouse_invert_y", &mouse::invert_y, nullptr}},
     .load = nullptr,                      // reads more from the settings file's toml::table
