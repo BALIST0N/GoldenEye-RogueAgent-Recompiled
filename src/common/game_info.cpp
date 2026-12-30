@@ -44,7 +44,6 @@ static void GameRows() {
         g_keyboard_layout = uint32_t( app::panel::Wrap(int(g_keyboard_layout), step, 2) );
         app::Save();
     }
-
     FlagRow("INVERT MOUSE", mouse::invert_y);
     FlagRow("CENTERED CROSSHAIR", g_ge_centered_crosshair);
     FlagRow("SKIP INTRO VIDEOS", g_ge_skip_intro);
