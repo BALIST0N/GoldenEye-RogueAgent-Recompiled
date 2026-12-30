@@ -5,6 +5,7 @@
 #include "game/crosshair.h"
 #include "game/ui_patch.h"
 #include "kernel/kernel.h"
+#include <array>
 
 extern bool g_ge_skip_intro, g_ge_skip_mission_intros;  // src/game/hooks.cpp
 uint32_t g_keyboard_layout = 0;
@@ -39,7 +40,7 @@ static void GameRows() {
         mouse::sensitivity = uint32_t(app::panel::StepRange(int(mouse::sensitivity), 10, 400, 10, step));
         app::Save();
     }
-    if (int step = app::panel::OptionRow( "KEYBOARD LAYOUT", (const char*[]){"WASD", "ZQSD"}[g_keyboard_layout < 2 ? g_keyboard_layout : 0]))
+    if (int step = app::panel::OptionRow( "KEYBOARD LAYOUT", std::array{"WASD", "ZQSD"}[g_keyboard_layout < 2 ? g_keyboard_layout : 0]))
     {
         g_keyboard_layout = uint32_t( app::panel::Wrap(int(g_keyboard_layout), step, 2) );
         app::Save();
