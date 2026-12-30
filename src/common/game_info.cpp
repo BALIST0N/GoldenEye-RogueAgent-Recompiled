@@ -39,7 +39,7 @@ static void GameRows() {
         mouse::sensitivity = uint32_t(app::panel::StepRange(int(mouse::sensitivity), 10, 400, 10, step));
         app::Save();
     }
-    if (int step = app::panel::OptionRow( "KEYBOARD LAYOUT", kLayouts[g_keyboard_layout < 2 ? g_keyboard_layout : 0]))
+    if (int step = app::panel::OptionRow( "KEYBOARD LAYOUT", (const char*[]){"WASD", "ZQSD"}[g_keyboard_layout < 2 ? g_keyboard_layout : 0]))
     {
         g_keyboard_layout = uint32_t( app::panel::Wrap(int(g_keyboard_layout), step, 2) );
         app::Save();
